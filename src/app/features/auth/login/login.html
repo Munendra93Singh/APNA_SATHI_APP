@@ -1,9 +1,57 @@
-<div class="auth-wrap"><form class="auth-card card p-4" [formGroup]="form" (ngSubmit)="submit()">
-  <h1>{{ 'Login / लॉगिन' | t }}</h1><p>{{ 'Sign in to your APNA SATHI account' | t }}</p>
-  @if (registered) { <div class="success" role="status">{{ 'Registration succeeded. Log in with your mobile number and password.' | t }}</div> }
-  <label>{{ 'Mobile number' | t }}</label><input class="form-control" formControlName="mobile" inputmode="numeric" maxlength="10">
-  <label>{{ 'Password' | t }}</label><input type="password" class="form-control" formControlName="password">
-  @if (error) { <div class="error">{{error | t}}</div> }
-  <button class="btn btn-primary w-100 mt-3" type="submit" [disabled]="form.invalid || submitting">{{submitting ? ('Logging in...' | t) : ('Login' | t)}}</button>
-  <div class="links"><a routerLink="/register">{{ 'Create a new account' | t }}</a><a>{{ 'Forgot password?' | t }}</a></div>
-</form></div>
+<div class="auth-wrap">
+  <div class="auth-shell auth-shell--login">
+    <aside class="auth-aside" aria-label="APNA SATHI">
+      <img class="auth-side-logo" src="assets/images/apna-sathi-brand.png" alt="APNA SATHI">
+      <div class="auth-aside-copy">
+        <p class="auth-eyebrow">{{ 'Your trusted companion' | t }}</p>
+        <h2>{{ 'Your finances, tasks and reminders are only shown to you.' | t }}</h2>
+        <p>{{ 'Speak naturally in Hindi or Hinglish' | t }}</p>
+      </div>
+      <div class="auth-trust">
+        <span class="auth-trust-mark" aria-hidden="true">✓</span>
+        <span>{{ 'Your data stays yours' | t }}</span>
+      </div>
+    </aside>
+
+    <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="auth-heading">
+        <span class="auth-kicker">{{ 'Welcome to APNA SATHI' | t }}</span>
+        <h1>{{ 'Login / लॉगिन' | t }}</h1>
+        <p>{{ 'Sign in to your APNA SATHI account' | t }}</p>
+      </div>
+
+      @if (registered) {
+        <div class="auth-alert auth-alert--success" role="status">
+          {{ 'Registration succeeded. Log in with your mobile number and password.' | t }}
+        </div>
+      }
+
+      <div class="auth-fields">
+        <div class="auth-field">
+          <label for="login-mobile">{{ 'Mobile number' | t }}</label>
+          <input id="login-mobile" class="form-control" formControlName="mobile" type="tel"
+            inputmode="numeric" autocomplete="tel" maxlength="10">
+        </div>
+        <div class="auth-field">
+          <label for="login-password">{{ 'Password' | t }}</label>
+          <input id="login-password" class="form-control" formControlName="password" type="password"
+            autocomplete="current-password">
+        </div>
+      </div>
+
+      @if (error) {
+        <div class="auth-alert auth-alert--error" role="alert">{{ error | t }}</div>
+      }
+
+      <button class="auth-submit" type="submit" [disabled]="form.invalid || submitting">
+        <span>{{ submitting ? ('Logging in...' | t) : ('Login' | t) }}</span>
+        <span aria-hidden="true">→</span>
+      </button>
+
+      <div class="auth-links">
+        <a routerLink="/register">{{ 'Create a new account' | t }}</a>
+        <a routerLink="/forgot-password">{{ 'Forgot password?' | t }}</a>
+      </div>
+    </form>
+  </div>
+</div>

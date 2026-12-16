@@ -1,8 +1,93 @@
-<div class="auth-wrap"><form class="auth-card card p-4" [formGroup]="form" (ngSubmit)="submit()"><h1>{{ 'Create your account' | t }}</h1>
-<div class="grid"><div><label>{{ 'Full name' | t }}</label><input class="form-control" formControlName="fullName"></div><div><label>{{ 'Mobile number' | t }}</label><input class="form-control" formControlName="mobile" maxlength="10"></div>
-<div><label>{{ 'Email (optional)' | t }}</label><input type="email" class="form-control" formControlName="email"></div><div><label>{{ 'Password' | t }}</label><input type="password" class="form-control" formControlName="password"></div>
-<div><label>{{ 'Confirm password' | t }}</label><input type="password" class="form-control" formControlName="confirmPassword">@if (form.hasError('passwordMismatch') && form.controls.confirmPassword.touched) { <small class="error-text">{{ 'Passwords do not match' | t }}</small> }</div>
-<div><label>{{ 'Village' | t }}</label><input class="form-control" formControlName="village"></div><div><label>{{ 'District' | t }}</label><input class="form-control" formControlName="district"></div>
-<div><label>{{ 'State' | t }}</label><input class="form-control" formControlName="state"></div><div><label>{{ 'User type' | t }}</label><select class="form-control" formControlName="userType"><option value="Farmer">{{ 'Farmer' | t }}</option><option value="Worker">{{ 'Worker' | t }}</option><option value="Family">{{ 'Family' | t }}</option><option value="Shopkeeper">{{ 'Shopkeeper' | t }}</option></select></div></div>
-@if (error) { <div class="error mt-3" role="alert">{{ error | t }}</div> }
-<button class="btn btn-primary w-100 mt-3" type="submit" [disabled]="form.invalid || submitting">{{ submitting ? ('Registering...' | t) : ('Register' | t) }}</button><p class="text-center mt-3"><a routerLink="/login">{{ 'Already have an account? Login' | t }}</a></p></form></div>
+<div class="auth-wrap auth-wrap--register">
+  <div class="auth-shell auth-shell--register">
+    <aside class="auth-aside" aria-label="APNA SATHI">
+      <img class="auth-side-logo" src="assets/images/apna-sathi-brand.png" alt="APNA SATHI">
+      <div class="auth-aside-copy">
+        <p class="auth-eyebrow">{{ 'Your trusted companion' | t }}</p>
+        <h2>{{ 'Welcome to APNA SATHI' | t }}</h2>
+        <p>{{ 'Your private records are only visible to you.' | t }}</p>
+      </div>
+      <div class="auth-trust">
+        <span class="auth-trust-mark" aria-hidden="true">✓</span>
+        <span>{{ 'Your data stays yours' | t }}</span>
+      </div>
+    </aside>
+
+    <form class="auth-form auth-form--register" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="auth-heading">
+        <span class="auth-kicker">{{ 'Your trusted companion' | t }}</span>
+        <h1>{{ 'Create your account' | t }}</h1>
+        <p>{{ 'Your private records are only visible to you.' | t }}</p>
+      </div>
+
+      <div class="auth-fields auth-fields--register">
+        <div class="auth-field auth-field--full">
+          <label for="register-full-name">{{ 'Full name' | t }}</label>
+          <input id="register-full-name" class="form-control" formControlName="fullName"
+            autocomplete="name">
+        </div>
+        <div class="auth-field">
+          <label for="register-mobile">{{ 'Mobile number' | t }}</label>
+          <input id="register-mobile" class="form-control" formControlName="mobile" type="tel"
+            inputmode="numeric" autocomplete="tel" maxlength="10">
+        </div>
+        <div class="auth-field">
+          <label for="register-email">{{ 'Email (optional)' | t }}</label>
+          <input id="register-email" type="email" class="form-control" formControlName="email"
+            autocomplete="email">
+        </div>
+        <div class="auth-field">
+          <label for="register-password">{{ 'Password' | t }}</label>
+          <input id="register-password" type="password" class="form-control" formControlName="password"
+            autocomplete="new-password">
+        </div>
+        <div class="auth-field">
+          <label for="register-confirm-password">{{ 'Confirm password' | t }}</label>
+          <input id="register-confirm-password" type="password" class="form-control"
+            formControlName="confirmPassword" autocomplete="new-password">
+          @if (form.hasError('passwordMismatch') && form.controls.confirmPassword.touched) {
+            <small class="auth-field-error">{{ 'Passwords do not match' | t }}</small>
+          }
+        </div>
+        <div class="auth-field">
+          <label for="register-village">{{ 'Village' | t }}</label>
+          <input id="register-village" class="form-control" formControlName="village"
+            autocomplete="address-level3">
+        </div>
+        <div class="auth-field">
+          <label for="register-district">{{ 'District' | t }}</label>
+          <input id="register-district" class="form-control" formControlName="district"
+            autocomplete="address-level2">
+        </div>
+        <div class="auth-field">
+          <label for="register-state">{{ 'State' | t }}</label>
+          <input id="register-state" class="form-control" formControlName="state"
+            autocomplete="address-level1">
+        </div>
+        <div class="auth-field">
+          <label for="register-user-type">{{ 'User type' | t }}</label>
+          <select id="register-user-type" class="form-control" formControlName="userType">
+            <option value="Farmer">{{ 'Farmer' | t }}</option>
+            <option value="Worker">{{ 'Worker' | t }}</option>
+            <option value="Family">{{ 'Family' | t }}</option>
+            <option value="Shopkeeper">{{ 'Shopkeeper' | t }}</option>
+          </select>
+        </div>
+      </div>
+
+      @if (error) {
+        <div class="auth-alert auth-alert--error" role="alert">{{ error | t }}</div>
+      }
+
+      <button class="auth-submit" type="submit" [disabled]="form.invalid || submitting">
+        <span>{{ submitting ? ('Registering...' | t) : ('Register' | t) }}</span>
+        <span aria-hidden="true">→</span>
+      </button>
+
+      <p class="auth-switch">
+        {{ 'Already have an account? Login' | t }}
+        <a routerLink="/login">{{ 'Login' | t }}</a>
+      </p>
+    </form>
+  </div>
+</div>
