@@ -1,0 +1,38 @@
+<h1 class="page-title">{{ 'Local Help / आसपास की सेवाएं' | t }}</h1>
+<form class="card p-3 mb-3 service-search" [formGroup]="searchForm" (ngSubmit)="search()">
+  <input class="form-control" formControlName="search" [placeholder]="'Search services' | t">
+  <input class="form-control" formControlName="pinCode" maxlength="6" inputmode="numeric" [placeholder]="'PIN code' | t">
+  <button class="btn btn-primary" type="submit">{{ 'Find nearby' | t }}</button>
+</form>
+@if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
+@if (success()) { <div class="alert alert-success" role="status">{{ success() }}</div> }
+@if (loading()) {
+  <div class="card p-3" role="status">Loading local services...</div>
+} @else {
+  <div class="service-grid">
+    @for (service of services(); track service.id) {
+      <article class="card p-3">
+        <span>{{ service.category }}</span>
+        <h2>{{ service.title }}</h2>
+        @if (service.description) { <p>{{ service.description }}</p> }
+        <p>{{ service.providerName }} · {{ service.village }}{{ service.pinCode ? ' · ' + service.pinCode : '' }}</p>
+        <div>⭐ {{ service.averageRating === null ? 'No rating' : (service.averageRating | number:'1.1-1') }} · {{ service.ratingCount }} reviews</div>
+        @if (service.providerPhone) {
+          <a class="btn btn-outline-success mt-2" [href]="'tel:' + service.providerPhone">{{ 'Contact provider' | t }}</a>
+        } @else {
+          <span class="note mt-2">Provider phone number is not listed.</span>
+        }
+        <button class="btn btn-outline-primary mt-2" type="button" (click)="openReview(service.id)">Rate service</button>
+        @if (reviewingId() === service.id) {
+          <form class="review-form mt-2" [formGroup]="reviewForm" (ngSubmit)="saveReview(service.id)">
+            <label>Rating<select class="form-select" formControlName="rating"><option [ngValue]="5">5</option><option [ngValue]="4">4</option><option [ngValue]="3">3</option><option [ngValue]="2">2</option><option [ngValue]="1">1</option></select></label>
+            <label>Comment<textarea class="form-control" formControlName="comment" maxlength="500"></textarea></label>
+            <button class="btn btn-primary" type="submit" [disabled]="savingReview()">{{ savingReview() ? 'Saving...' : 'Save review' }}</button>
+          </form>
+        }
+      </article>
+    } @empty {
+      <p class="card p-3">No local services are available for this search.</p>
+    }
+  </div>
+}

@@ -1,0 +1,15 @@
+.loan-form, .repayment-form { display: grid; gap: 12px; }
+.loan-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.loan-fields label, .repayment-form label { display: grid; gap: 5px; font-size: 12px; font-weight: 650; }
+.loan-form button { justify-self: start; }
+.loan-list { display: grid; gap: 10px; }
+.loan-card { gap: 10px; }
+.loan-heading { display: flex; justify-content: space-between; gap: 10px; }
+.loan-heading p { margin: 4px 0 0; color: #64748b; font-size: 12px; }
+.loan-heading strong:last-child { color: #166534; }
+.repayment-form { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+.section-title { margin: 22px 0 10px; font-size: 19px; }
+@media (max-width: 700px) {
+  .loan-fields, .repayment-form { grid-template-columns: 1fr; }
+  .loan-heading { flex-direction: column; }
+}

@@ -1,0 +1,123 @@
+<header class="assistant-heading">
+  <div>
+    <h1 class="page-title">{{ 'APNA SATHI AI Assistant' | t }}</h1>
+    <p class="demo-note">{{ 'Mock assistant; no live AI provider is connected.' | t }}</p>
+  </div>
+  <button class="btn btn-outline-secondary" type="button" (click)="clearConversation()">
+    {{ 'Clear this conversation' | t }}
+  </button>
+</header>
+
+<section class="assistant card" aria-label="Assistant conversation">
+  <div class="chat" aria-live="polite">
+    @if (messages().length === 0) {
+      <div class="message assistant-message">
+        <p>{{ 'Hello! I can help with your expense summary, mandi, weather, jobs and schemes.' | t }}</p>
+      </div>
+      <div class="suggestions" aria-label="Suggested questions">
+        @for (suggestion of suggestions; track suggestion) {
+          <button type="button" (click)="useSuggestion(suggestion)">{{ suggestion | t }}</button>
+        }
+      </div>
+    }
+
+    @for (message of messages(); track message.id) {
+      <article class="message" [class.user-message]="message.role === 'user'" [class.assistant-message]="message.role === 'assistant'">
+        <p>{{ message.content }}</p>
+        @if (message.role === 'assistant' && message.actionPreview; as preview) {
+          <dl class="action-preview">
+            <div><dt>{{ 'Action' | t }}</dt><dd>{{ preview.kind | t }}</dd></div>
+            @if (preview.amount !== null) {
+              <div><dt>{{ 'Amount' | t }}</dt><dd>₹{{ preview.amount }}</dd></div>
+            }
+            @if (preview.person) {
+              <div><dt>{{ 'Person' | t }}</dt><dd>{{ preview.person }}</dd></div>
+            }
+            @if (preview.category && preview.kind !== 'CreateIncome') {
+              <div><dt>{{ 'Category' | t }}</dt><dd>{{ preview.category | t }}</dd></div>
+            }
+            @if (preview.reminderTitle) {
+              <div><dt>{{ 'Reminder' | t }}</dt><dd>{{ preview.reminderTitle }}</dd></div>
+            }
+            <div><dt>{{ 'Date and time' | t }}</dt><dd>{{ formatPreviewDate(preview.date || preview.dueAt) }}</dd></div>
+          </dl>
+          @if (message.requiresConfirmation && editingActionId() === message.actionRequestId) {
+            <div class="action-editor">
+              @if (preview.amount !== null) {
+                <label>{{ 'Amount' | t }}
+                  <input type="number" min="0.01" step="0.01" [value]="editAmount()" (input)="setEditAmount($event)">
+                </label>
+              }
+              @if (preview.person) {
+                <label>{{ 'Person' | t }}
+                  <input type="text" maxlength="40" [value]="editPerson()" (input)="setEditPerson($event)">
+                </label>
+              }
+              @if (preview.category) {
+                <label>{{ 'Category' | t }}
+                  <input type="text" maxlength="100" [value]="editCategory()" (input)="setEditCategory($event)">
+                </label>
+              }
+              @if (preview.reminderTitle) {
+                <label>{{ 'Reminder' | t }}
+                  <input type="text" maxlength="200" [value]="editReminderTitle()" (input)="setEditReminderTitle($event)">
+                </label>
+              }
+              <label>{{ 'Date and time' | t }}
+                <input type="datetime-local" [value]="editDate()" (input)="setEditDate($event)">
+              </label>
+              <button type="button" class="btn btn-success" [disabled]="isSending()" (click)="saveEditedAction(message)">
+                {{ 'Save changes' | t }}
+              </button>
+            </div>
+          }
+        }
+        @if (message.role === 'assistant') {
+          <div class="message-actions">
+            <button type="button" class="link-button" (click)="speak(message.content)">{{ 'Read aloud' | t }}</button>
+            @if (message.suggestedRoute) {
+              <a [routerLink]="message.suggestedRoute">{{ 'Open related section' | t }}</a>
+            }
+            @if (message.requiresConfirmation && message.actionRequestId) {
+              <button type="button" class="btn btn-outline-success" [disabled]="isSending()" (click)="beginEdit(message)">
+                {{ 'Edit details' | t }}
+              </button>
+              <button type="button" class="btn btn-success" [disabled]="isSending()" (click)="respondToAction(message, true)">
+                {{ 'Approve and save' | t }}
+              </button>
+              <button type="button" class="btn btn-outline-secondary" [disabled]="isSending()" (click)="respondToAction(message, false)">
+                {{ 'Cancel' | t }}
+              </button>
+            }
+          </div>
+        }
+      </article>
+    }
+
+    @if (isSending()) {
+      <p class="status-message" role="status">{{ 'Thinking...' | t }}</p>
+    }
+    @if (errorMessage()) {
+      <p class="error-message" role="alert">{{ errorMessage() | t }}</p>
+    }
+  </div>
+
+  <form class="chat-input" (ngSubmit)="send()">
+    <button class="voice-button" type="button" (click)="startListening()" [disabled]="!voiceSupported || isListening()"
+      [attr.aria-label]="'Voice input' | t" [attr.aria-pressed]="isListening()">
+      {{ isListening() ? 'Listening…' : (voiceSupported ? '🎙️' : '⌨️') }}
+    </button>
+    <input class="form-control" name="prompt" [ngModel]="prompt()" (ngModelChange)="prompt.set($event)"
+      [placeholder]="'Type your question in Hindi or English...' | t" maxlength="1000" autocomplete="off">
+    <button class="send" type="submit" [disabled]="isSending() || !prompt().trim()" [attr.aria-label]="'Send' | t">➤</button>
+  </form>
+  @if (isListening()) {
+    <p class="voice-status listening" role="status">{{ 'Listening. Review the transcript before sending.' | t }}</p>
+  } @else if (voiceState() === 'processing') {
+    <p class="voice-status" role="status">{{ 'Understanding your request...' | t }}</p>
+  } @else if (voiceState() === 'speaking') {
+    <p class="voice-status" role="status">{{ 'Speaking response...' | t }}</p>
+  } @else if (!voiceSupported) {
+    <p class="voice-status">{{ 'Voice input is not supported in this browser. You can type instead.' | t }}</p>
+  }
+</section>

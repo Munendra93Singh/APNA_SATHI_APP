@@ -1,0 +1,311 @@
+<div class="dashboard-page">
+  @if (dataError()) {
+    <div class="dashboard-alert" role="alert">
+      <span>{{ dataError() | t }}</span>
+      <button type="button" (click)="loadDashboard()">{{ 'Try again' | t }}</button>
+    </div>
+  }
+
+  <section class="financial-cards" [attr.aria-label]="'Monthly financial overview' | t">
+    @for (card of financialCards(); track card.label) {
+      <article [class]="'financial-card tone-' + card.tone">
+        <span class="financial-icon" aria-hidden="true">{{ card.icon }}</span>
+        <div class="financial-copy">
+          <span class="financial-label">{{ card.label | t }}</span>
+          <strong class="financial-value">
+            @if (card.value !== null) {
+              {{ card.value | currency:'INR':'symbol-narrow':'1.0-0':'en-IN' }}
+            } @else {
+              <span class="empty-value">—</span>
+            }
+          </strong>
+          <small>{{ 'This month' | t }}</small>
+        </div>
+      </article>
+    }
+  </section>
+
+  <section class="dashboard-grid primary-grid">
+    <article class="dashboard-panel day-panel" id="day-summary">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'Your plan' | t }}</p>
+          <h2>{{ 'Aaj Ka Din' | t }}</h2>
+        </div>
+        <div class="panel-actions">
+          @if (signedIn()) {
+            <button class="personalize-button" type="button" (click)="openOnboarding()" [attr.aria-label]="'Personalize dashboard' | t" [title]="'Personalize dashboard' | t">⚙</button>
+          }
+          <a routerLink="/assistant" class="text-link">{{ 'Ask your Sathi' | t }} <span aria-hidden="true">›</span></a>
+        </div>
+      </div>
+
+      @if (todaySummary(); as summary) {
+        <div class="summary-metrics">
+          <div><span class="summary-icon task-icon" aria-hidden="true">✓</span><span>{{ 'Tasks due today' | t }}</span><strong>{{ summary.tasks.length }}</strong></div>
+          <div><span class="summary-icon reminder-icon" aria-hidden="true">🔔</span><span>{{ 'Upcoming reminders' | t }}</span><strong>{{ reminders().length }}</strong></div>
+          <div><span class="summary-icon loan-icon" aria-hidden="true">₹</span><span>{{ 'Pending repayments' | t }}</span><strong>{{ summary.outstandingLoans | currency:'INR':'symbol-narrow':'1.0-0':'en-IN' }}</strong></div>
+        </div>
+        <div class="task-list">
+          <h3>{{ 'Today’s tasks' | t }}</h3>
+          @for (task of summary.tasks.slice(0, 3); track task.id) {
+            <div class="task-row">
+              <span class="task-check" aria-hidden="true"></span>
+              <span class="task-title">{{ task.title }}</span>
+              <span class="priority-pill" [class.high-priority]="task.priority === 'High'">{{ task.priority | t }}</span>
+            </div>
+          } @empty {
+            <p class="empty-message">{{ 'No tasks due today.' | t }}</p>
+          }
+        </div>
+      } @else if (signedIn() && !loading()) {
+        <p class="empty-message">{{ 'Your daily summary is unavailable right now.' | t }}</p>
+      } @else if (!signedIn()) {
+        <p class="empty-message">{{ 'Sign in to see your private daily plan.' | t }}</p>
+      } @else {
+        <div class="loading-line">{{ 'Loading...' | t }}</div>
+      }
+    </article>
+
+    <article class="voice-card">
+      <p class="voice-overline">{{ 'Your voice-first assistant' | t }}</p>
+      <h2>{{ 'APNA SATHI is ready to listen' | t }}</h2>
+      <div class="voice-visual" aria-hidden="true">
+        <span class="waveform waveform-left"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <a routerLink="/assistant" class="mic-button" [attr.aria-label]="'Open voice assistant' | t">
+          <svg viewBox="0 0 32 32" focusable="false"><path d="M16 20.5a5 5 0 0 0 5-5v-6a5 5 0 0 0-10 0v6a5 5 0 0 0 5 5Zm8-5a1.5 1.5 0 0 0-3 0 5 5 0 0 1-10 0 1.5 1.5 0 0 0-3 0 8 8 0 0 0 6.5 7.87V27h3v-3.63A8 8 0 0 0 24 15.5Z"/></svg>
+        </a>
+        <span class="waveform waveform-right"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <p class="voice-prompt">{{ 'Speak naturally in Hindi or Hinglish' | t }}</p>
+      <a routerLink="/assistant" class="voice-action">{{ 'Open voice assistant' | t }} <span aria-hidden="true">→</span></a>
+      <div class="voice-hints">
+        <span>{{ 'Try asking' | t }}</span>
+        <span>{{ 'What did I spend this month?' | t }}</span>
+        <span>{{ 'Remind me tomorrow' | t }}</span>
+      </div>
+    </article>
+
+    <article class="dashboard-panel reminders-panel" id="upcoming-reminders">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'Stay on track' | t }}</p>
+          <h2>{{ 'Upcoming reminders' | t }}</h2>
+        </div>
+        <a routerLink="/assistant" class="text-link">{{ 'View all' | t }} <span aria-hidden="true">›</span></a>
+      </div>
+      @if (!signedIn()) {
+        <p class="empty-message">{{ 'Sign in to see your reminders.' | t }}</p>
+      } @else if (loading()) {
+        <div class="loading-line">{{ 'Loading...' | t }}</div>
+      } @else {
+        <div class="reminder-list">
+          @for (reminder of reminders().slice(0, 4); track reminder.id) {
+            <div class="reminder-row">
+              <span class="date-badge"><strong>{{ reminder.remindAt | date:'dd' }}</strong><small>{{ reminder.remindAt | date:'MMM' }}</small></span>
+              <span class="reminder-copy"><strong>{{ reminder.title }}</strong><small>{{ reminder.remindAt | date:'shortTime' }}</small></span>
+              <span class="reminder-bell" aria-hidden="true">🔔</span>
+            </div>
+          } @empty {
+            <p class="empty-message">{{ 'No upcoming reminders.' | t }}</p>
+          }
+        </div>
+      }
+    </article>
+  </section>
+
+  <section class="dashboard-grid secondary-grid">
+    <article class="dashboard-panel spending-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'Your money, clearly' | t }}</p>
+          <h2>{{ 'Monthly spending overview' | t }}</h2>
+        </div>
+        <a routerLink="/household" class="text-link">{{ 'My ledger' | t }} <span aria-hidden="true">›</span></a>
+      </div>
+      @if (todaySummary(); as summary) {
+        <div class="spending-content">
+          <div class="spending-ring" [style.--expense-share]="expenseShare() + '%'">
+            <div><strong>{{ expenseShare() }}%</strong><span>{{ 'of monthly flow spent' | t }}</span></div>
+          </div>
+          <div class="spending-legend">
+            <div><span class="legend-dot income-dot"></span><span>{{ 'Income this month' | t }}</span><strong>{{ summary.finance.income | currency:'INR':'symbol-narrow':'1.0-0':'en-IN' }}</strong></div>
+            <div><span class="legend-dot expense-dot"></span><span>{{ 'Expenses this month' | t }}</span><strong>{{ summary.finance.expenses | currency:'INR':'symbol-narrow':'1.0-0':'en-IN' }}</strong></div>
+            <div><span class="legend-dot balance-dot"></span><span>{{ 'Remaining balance' | t }}</span><strong>{{ summary.finance.balance | currency:'INR':'symbol-narrow':'1.0-0':'en-IN' }}</strong></div>
+          </div>
+        </div>
+        <p class="panel-footnote">{{ 'Based on transactions recorded in your ledger.' | t }}</p>
+      } @else {
+        <p class="empty-message">{{ signedIn() ? ('Your monthly totals are unavailable.' | t) : ('Sign in to see your monthly overview.' | t) }}</p>
+      }
+    </article>
+
+    <article class="dashboard-panel activity-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'Your ledger' | t }}</p>
+          <h2>{{ 'Recent activity' | t }}</h2>
+        </div>
+        <a routerLink="/household" class="text-link">{{ 'View ledger' | t }} <span aria-hidden="true">›</span></a>
+      </div>
+      @if (!signedIn()) {
+        <p class="empty-message">{{ 'Sign in to see your recent activity.' | t }}</p>
+      } @else if (loading()) {
+        <div class="loading-line">{{ 'Loading...' | t }}</div>
+      } @else {
+        <div class="activity-list">
+          @for (item of transactions().slice(0, 4); track item.id) {
+            <div class="activity-row">
+              <span class="activity-icon" [class.activity-income]="item.type === 'Income'" [class.activity-expense]="item.type === 'Expense'">{{ item.type === 'Income' ? '↗' : '↘' }}</span>
+              <span class="activity-copy"><strong>{{ item.description || item.categoryName }}</strong><small>{{ item.categoryName }} · {{ item.transactionDate | date:'mediumDate' }}</small></span>
+              <strong class="activity-amount" [class.amount-income]="item.type === 'Income'" [class.amount-expense]="item.type === 'Expense'">
+                {{ item.type === 'Expense' ? '−' : '+' }}{{ item.amount | currency:'INR':'symbol-narrow':'1.0-0':'en-IN' }}
+              </strong>
+            </div>
+          } @empty {
+            <p class="empty-message">{{ 'No transactions recorded yet.' | t }}</p>
+          }
+        </div>
+      }
+    </article>
+
+    <div class="right-stack">
+      <article class="dashboard-panel quick-actions-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">{{ 'A few useful shortcuts' | t }}</p>
+            <h2>{{ 'Quick actions' | t }}</h2>
+          </div>
+        </div>
+        <div class="quick-actions-grid">
+          <a routerLink="/household"><span class="quick-action-icon expense-action">↘</span>{{ 'Add expense' | t }}</a>
+          <a routerLink="/household"><span class="quick-action-icon income-action">↗</span>{{ 'Add income' | t }}</a>
+          <a routerLink="/assistant" [queryParams]="{prompt: 'Remind me tomorrow'}"><span class="quick-action-icon reminder-action">🔔</span>{{ 'Create reminder' | t }}</a>
+          <a routerLink="/assistant"><span class="quick-action-icon voice-action-icon">🎙</span>{{ 'Ask your Sathi' | t }}</a>
+        </div>
+      </article>
+
+      <article class="dashboard-panel finance-summary-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">{{ 'Your monthly picture' | t }}</p>
+            <h2>{{ 'This month’s financial summary' | t }}</h2>
+          </div>
+        </div>
+        @if (todaySummary(); as summary) {
+          <div class="finance-summary-content">
+            <div class="finance-bars">
+              @for (row of financeRows(); track row.label) {
+                <div class="finance-bar-row">
+                  <div><span>{{ row.label | t }}</span><strong>{{ row.value | currency:'INR':'symbol-narrow':'1.0-0':'en-IN' }}</strong></div>
+                  <span class="finance-track"><i [class]="'bar-' + row.tone" [style.width.%]="row.width"></i></span>
+                </div>
+              }
+            </div>
+            <div class="finance-mini-ring" [style.--expense-share]="expenseShare() + '%'">
+              <div><strong>{{ expenseShare() }}%</strong><span>{{ 'expenses' | t }}</span></div>
+            </div>
+          </div>
+        } @else {
+          <p class="empty-message">{{ signedIn() ? ('Your monthly totals are unavailable.' | t) : ('Sign in to see your monthly overview.' | t) }}</p>
+        }
+      </article>
+    </div>
+  </section>
+
+  <section class="dashboard-grid bottom-grid">
+    <article class="dashboard-panel next-step-panel">
+      <span class="next-step-icon" aria-hidden="true">✦</span>
+      <div>
+        <p class="eyebrow">{{ 'Your assistant is here when you need it' | t }}</p>
+        <h2>{{ 'Say it naturally. Review before anything is saved.' | t }}</h2>
+        <a routerLink="/assistant" class="text-link">{{ 'Go to voice assistant' | t }} <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
+
+    <article class="dashboard-panel saved-info-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'Only what you chose to save' | t }}</p>
+          <h2>{{ 'Saved information' | t }}</h2>
+        </div>
+        <a routerLink="/profile" class="text-link">{{ 'Manage' | t }} <span aria-hidden="true">›</span></a>
+      </div>
+      @if (!signedIn()) {
+        <p class="empty-message">{{ 'Sign in to view information you have saved.' | t }}</p>
+      } @else if (memories().length) {
+        <div class="saved-list">
+          @for (memory of memories().slice(0, 2); track memory.key) {
+            <div><span class="saved-dot" aria-hidden="true">•</span><strong>{{ memory.key | t }}</strong><span>{{ memory.value }}</span></div>
+          }
+        </div>
+      } @else if (loading()) {
+        <div class="loading-line">{{ 'Loading...' | t }}</div>
+      } @else {
+        <p class="empty-message">{{ 'No saved information yet.' | t }}</p>
+      }
+    </article>
+
+    <article class="dashboard-panel prompt-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'Start with a simple question' | t }}</p>
+          <h2>{{ 'Quick prompts' | t }}</h2>
+        </div>
+      </div>
+      <div class="prompt-chips">
+        <a routerLink="/assistant" [queryParams]="{prompt: 'My expenses this month'}">{{ 'Show my monthly expenses' | t }}</a>
+        <a routerLink="/assistant" [queryParams]="{prompt: 'What tasks do I have today?'}">{{ 'What tasks are due today?' | t }}</a>
+        <a routerLink="/assistant" [queryParams]="{prompt: 'Show my pending loans'}">{{ 'Show pending repayments' | t }}</a>
+        <a routerLink="/assistant" [queryParams]="{prompt: 'Remind me tomorrow'}">{{ 'Remind me tomorrow' | t }}</a>
+      </div>
+    </article>
+  </section>
+</div>
+
+@if (onboardingOpen()) {
+  <div class="onboarding-backdrop">
+    <section class="onboarding-dialog card" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+      <div class="onboarding-header">
+        <span class="onboarding-mark">✦</span>
+        <div>
+          <h2 id="onboarding-title">{{ 'Personalize APNA SATHI' | t }}</h2>
+          <p>{{ 'Choose the parts of life you want quick access to. These choices only personalize your dashboard; they do not restrict access.' | t }}</p>
+        </div>
+      </div>
+
+      <label class="language-label" for="preferred-language">{{ 'Preferred language' | t }}</label>
+      <select id="preferred-language" class="form-select" [value]="selectedLanguage()" (change)="setLanguage($event)">
+        <option value="hi">{{ 'Hindi' | t }}</option>
+        <option value="en">{{ 'English' | t }}</option>
+      </select>
+
+      <h3>{{ 'What matters to you?' | t }}</h3>
+      <div class="persona-grid">
+        @for (persona of personas; track persona.code) {
+          <label class="persona-option">
+            <input type="checkbox" [checked]="selectedRoles().includes(persona.code)" (change)="setRole(persona.code, $event)">
+            <span>{{ persona.label | t }}</span>
+          </label>
+        }
+      </div>
+
+      <label class="consent-option">
+        <input type="checkbox" [checked]="consentGiven()" (change)="setConsent($event)">
+        <span>{{ 'I agree to use these selected interests to personalize my dashboard.' | t }}</span>
+      </label>
+      <p class="privacy-note">{{ 'Personalization interests are saved only with your consent.' | t }}</p>
+
+      @if (error) { <p class="error-message" role="alert">{{ error | t }}</p> }
+
+      <div class="onboarding-actions">
+        <button class="btn btn-outline-secondary" type="button" [disabled]="saving" (click)="savePreferences(false)">
+          {{ saving ? ('Saving...' | t) : ('Continue without personalization' | t) }}
+        </button>
+        <button class="btn btn-primary" type="button" [disabled]="saving || !consentGiven() || selectedRoles().length === 0" (click)="savePreferences(true)">
+          {{ saving ? ('Saving...' | t) : ('Save my preferences' | t) }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

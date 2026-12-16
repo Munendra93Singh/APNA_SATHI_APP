@@ -1,0 +1,31 @@
+<h1 class="page-title">{{ 'Government Schemes' | t }}</h1>
+<form class="card p-3 mb-3" [formGroup]="searchForm" (ngSubmit)="search()">
+  <div class="d-flex gap-2">
+    <input class="form-control" formControlName="search" [placeholder]="'Search schemes (e.g. PM-KISAN)' | t">
+    <button class="btn btn-primary" type="submit">{{ 'Search' | t }}</button>
+  </div>
+</form>
+@if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
+@if (loading()) {
+  <div class="card p-3" role="status">Loading verified scheme information...</div>
+} @else {
+  <div class="scheme-grid">
+    @for (scheme of schemes(); track scheme.id) {
+      <article class="card p-3">
+        <span class="category">{{ scheme.category }}</span>
+        <h2>{{ scheme.name }}</h2>
+        <p>{{ scheme.eligibilitySummary || 'Eligibility information has not been added.' }}</p>
+        <small>
+          {{ scheme.lastVerifiedAt ? ('Last verified ' + (scheme.lastVerifiedAt | date:'mediumDate')) : 'Verification date not recorded' }}
+        </small>
+        @if (scheme.officialUrl) {
+          <a class="official" [href]="scheme.officialUrl" target="_blank" rel="noopener noreferrer">
+            {{ 'Official website' | t }} ↗
+          </a>
+        }
+      </article>
+    } @empty {
+      <p class="card p-3">No schemes are currently available from the database.</p>
+    }
+  </div>
+}

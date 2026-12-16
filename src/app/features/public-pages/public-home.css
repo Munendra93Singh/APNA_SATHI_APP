@@ -1,0 +1,303 @@
+app-public-home {
+  display: block;
+  color: #17243b;
+}
+
+.landing-hero {
+  position: relative;
+  aspect-ratio: 1024 / 416;
+  overflow: hidden;
+  background: #e8c49d url('/images/apna-sathi-village-hero.jpg') center top / cover no-repeat;
+}
+
+.hero-copy {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.voice-dock {
+  position: relative;
+  z-index: 2;
+  min-height: 178px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  overflow: hidden;
+  margin-top: -13.5vw;
+  padding: 0 14px 5px;
+  background: transparent;
+  text-align: center;
+}
+
+.voice-mic {
+  width: 14vw;
+  height: 14vw;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.voice-mic:hover {
+  transform: none;
+}
+
+.voice-mic:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px #644acb99;
+}
+
+.voice-mic svg {
+  visibility: hidden;
+}
+
+.voice-copy {
+  margin-top: 2px;
+}
+
+.voice-copy h2 {
+  margin: 0;
+  color: #193b80;
+  font-size: 16px;
+  font-weight: 850;
+}
+
+.voice-copy p {
+  margin: 3px 0 0;
+  color: #68748a;
+  font-size: 10px;
+}
+
+.voice-wave {
+  position: absolute;
+  top: calc(14vw + 2px);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 28px;
+}
+
+.wave-left {
+  left: calc(50% - 194px);
+}
+
+.wave-right {
+  right: calc(50% - 194px);
+}
+
+.voice-wave i {
+  width: 2px;
+  border-radius: 4px;
+  background: #7a8df7;
+}
+
+.voice-wave i:nth-child(1),
+.voice-wave i:nth-child(7) {
+  height: 7px;
+}
+
+.voice-wave i:nth-child(2),
+.voice-wave i:nth-child(6) {
+  height: 14px;
+}
+
+.voice-wave i:nth-child(3),
+.voice-wave i:nth-child(5) {
+  height: 22px;
+}
+
+.voice-wave i:nth-child(4) {
+  height: 27px;
+}
+
+.quick-actions {
+  width: min(1200px, calc(100% - 40px));
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  margin: 6px auto 0;
+}
+
+.quick-action {
+  min-width: 0;
+  min-height: 111px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid #e8edf4;
+  border-radius: 16px;
+  background: #fff;
+  color: #263650;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 5px 15px #213b2d0b;
+  transition: transform .16s, box-shadow .16s;
+}
+
+.quick-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 22px #213b2d14;
+  color: #126a32;
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eff8f1;
+  color: #198640;
+  font-size: 22px;
+  font-weight: 850;
+}
+
+.quick-action strong {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trust-strip {
+  width: min(1200px, calc(100% - 40px));
+  min-height: 76px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 18px auto 12px;
+  border-radius: 15px;
+  background: #f5faf5;
+}
+
+.trust-strip>div {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 10px 14px;
+}
+
+.trust-strip>div+div {
+  border-left: 1px solid #e0ebe0;
+}
+
+.trust-strip>div>span {
+  color: #23904c;
+  font-size: 21px;
+}
+
+.trust-strip p {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.trust-strip strong {
+  color: #31523a;
+  font-size: 11px;
+}
+
+.trust-strip small {
+  overflow: hidden;
+  color: #87958a;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 850px) {
+  .quick-actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .trust-strip>div {
+    justify-content: flex-start;
+    padding-inline: 9px;
+  }
+}
+
+@media (max-width: 580px) {
+  .landing-hero {
+    aspect-ratio: auto;
+    height: 365px;
+  }
+
+  .voice-dock {
+    min-height: 171px;
+    margin-top: -119px;
+  }
+
+  .voice-mic {
+    width: 124px;
+    height: 124px;
+  }
+
+  .voice-mic svg {
+    width: 42px;
+    height: 42px;
+  }
+
+  .voice-wave {
+    top: 127px;
+  }
+
+  .wave-left {
+    left: calc(50% - 155px);
+  }
+
+  .wave-right {
+    right: calc(50% - 155px);
+  }
+
+  .quick-actions {
+    width: calc(100% - 24px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 5px;
+  }
+
+  .quick-action {
+    min-height: 94px;
+    gap: 6px;
+    border-radius: 13px;
+  }
+
+  .action-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 19px;
+  }
+
+  .quick-action strong {
+    font-size: 10px;
+  }
+
+  .trust-strip {
+    width: calc(100% - 24px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 12px;
+  }
+
+  .trust-strip>div {
+    min-height: 65px;
+    gap: 7px;
+  }
+
+  .trust-strip>div:nth-child(3) {
+    border-left: 0;
+  }
+}

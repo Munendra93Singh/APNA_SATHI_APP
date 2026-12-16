@@ -1,0 +1,7 @@
+.auth-wrap { display: grid; place-items: center; min-height: calc(100vh - 180px); }
+.auth-card { width: min(420px, 100%); }
+.auth-card h1 { font-size: 26px; color: var(--green); }
+.auth-card label { margin-top: 12px; font-weight: 600; }
+.error { color: #b91c1c; background: #fee2e2; padding: 8px; border-radius: 8px; margin-top: 10px; }
+.success { color: #166534; background: #dcfce7; padding: 10px; border-radius: 8px; margin-top: 12px; }
+.links { display: flex; justify-content: space-between; margin-top: 16px; font-size: 13px; }

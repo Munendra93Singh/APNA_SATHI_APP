@@ -1,0 +1,134 @@
+<section class="module-page">
+  <p class="module-eyebrow">YOUR PRIVATE SPACE</p>
+  <h1>{{ page()['title'] }}</h1>
+  <p class="module-description">{{ page()['description'] }}</p>
+
+  @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
+  @if (success()) { <div class="alert alert-success" role="status">{{ success() }}</div> }
+  @if (loading()) {
+    <div class="card p-3" role="status">Loading your saved information...</div>
+  } @else {
+    @switch (module) {
+      @case ('tasks') {
+        <form class="card p-3 entry-form" [formGroup]="form" (ngSubmit)="submit()">
+          <h2>Add a task</h2>
+          <label>Task<input class="form-control" formControlName="title" maxlength="200" required></label>
+          <label>Details<textarea class="form-control" formControlName="description" maxlength="1000"></textarea></label>
+          <div class="form-row">
+            <label>Due date and time<input class="form-control" type="datetime-local" formControlName="dueAt" required></label>
+            <label>Priority<select class="form-select" formControlName="priority"><option>Low</option><option>Normal</option><option>High</option></select></label>
+          </div>
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">Save task</button>
+        </form>
+        <h2 class="section-title">Your tasks</h2>
+        <div class="record-list">
+          @for (item of items(); track item.id) {
+            <article class="card record">
+              <div><strong>{{ item.title }}</strong><p>{{ item.description }}</p><small>{{ item.dueAt | date:'medium' }} · {{ item.priority }} · {{ item.status }}</small></div>
+              <div class="record-actions"><button class="btn btn-sm btn-outline-success" type="button" (click)="completeTask(item.id)">Complete</button><button class="btn btn-sm btn-outline-danger" type="button" (click)="removeItem(item)">Delete</button></div>
+            </article>
+          } @empty { <p class="empty-state">No tasks saved yet.</p> }
+        </div>
+      }
+      @case ('reminders') {
+        <form class="card p-3 entry-form" [formGroup]="form" (ngSubmit)="submit()">
+          <h2>Create a reminder</h2>
+          <label>Reminder<input class="form-control" formControlName="title" maxlength="200" required></label>
+          <label>Details<textarea class="form-control" formControlName="description" maxlength="1000"></textarea></label>
+          <label>Date and time<input class="form-control" type="datetime-local" formControlName="dueAt" required></label>
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">Save reminder</button>
+        </form>
+        <h2 class="section-title">Upcoming reminders</h2>
+        <div class="record-list">
+          @for (item of items(); track item.id) {
+            <article class="card record">
+              <div><strong>{{ item.title }}</strong><p>{{ item.description }}</p><small>{{ item.remindAt | date:'medium' }}</small></div>
+              <div class="record-actions"><button class="btn btn-sm btn-outline-success" type="button" (click)="updateReminder(item.id, 'Completed')">Complete</button><button class="btn btn-sm btn-outline-danger" type="button" (click)="updateReminder(item.id, 'Cancelled')">Cancel</button></div>
+            </article>
+          } @empty { <p class="empty-state">No upcoming reminders.</p> }
+        </div>
+      }
+      @case ('memory') {
+        <form class="card p-3 entry-form" [formGroup]="form" (ngSubmit)="submit()">
+          <h2>Save approved personal information</h2>
+          <label>Information name<input class="form-control" formControlName="key" maxlength="100" required></label>
+          <label>Value<textarea class="form-control" formControlName="value" maxlength="2000" required></textarea></label>
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">Save information</button>
+        </form>
+        <h2 class="section-title">Saved information</h2>
+        <div class="record-list">
+          @for (item of items(); track item.id) {
+            <article class="card record"><div><strong>{{ item.key }}</strong><p>{{ item.value }}</p></div><button class="btn btn-sm btn-outline-danger" type="button" (click)="removeItem(item)">Delete</button></article>
+          } @empty { <p class="empty-state">No personal information has been saved.</p> }
+        </div>
+      }
+      @case ('documents') {
+        <form class="card p-3 entry-form" [formGroup]="form" (ngSubmit)="submit()">
+          <h2>Save document details</h2>
+          <label>Document name<input class="form-control" formControlName="title" maxlength="200" required></label>
+          <div class="form-row"><label>Category<input class="form-control" formControlName="category" maxlength="50" required></label><label>Expiry date (optional)<input class="form-control" type="date" formControlName="expiryDate"></label></div>
+          <p class="note">Only details are saved; no document file is uploaded.</p>
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">Save details</button>
+        </form>
+        <h2 class="section-title">Your documents</h2>
+        <div class="record-list">
+          @for (item of items(); track item.id) {
+            <article class="card record"><div><strong>{{ item.title }}</strong><p>{{ item.category }} · {{ item.expiryDate ? (item.expiryDate | date:'mediumDate') : 'No expiry date' }}</p></div><button class="btn btn-sm btn-outline-danger" type="button" (click)="removeItem(item)">Delete</button></article>
+          } @empty { <p class="empty-state">No document details saved yet.</p> }
+        </div>
+      }
+      @case ('family') {
+        <form class="card p-3 entry-form" [formGroup]="form" (ngSubmit)="submit()">
+          <h2>Create a family circle</h2>
+          <label>Family name<input class="form-control" formControlName="title" maxlength="120" required></label>
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">Create circle</button>
+        </form>
+        <h2 class="section-title">Your family circles</h2>
+        <div class="record-list">
+          @for (item of items(); track item.id) {
+            <article class="card record"><div><strong>{{ item.name }}</strong><p>{{ item.memberCount }} members · {{ item.isOwner ? 'Owner' : 'Member' }}</p></div></article>
+          } @empty { <p class="empty-state">No family circles yet.</p> }
+        </div>
+      }
+      @case ('contacts') {
+        <form class="card p-3 entry-form" [formGroup]="form" (ngSubmit)="submit()">
+          <h2>{{ editingId() ? 'Edit contact' : 'Add a contact' }}</h2>
+          <label>Name<input class="form-control" formControlName="fullName" maxlength="120" required></label>
+          <div class="form-row"><label>Mobile number<input class="form-control" type="tel" formControlName="mobileNumber" maxlength="20"></label><label>Email<input class="form-control" type="email" formControlName="email" maxlength="254"></label></div>
+          <label>Relationship<input class="form-control" formControlName="relationship" maxlength="50"></label>
+          <label>Notes<textarea class="form-control" formControlName="notes" maxlength="500"></textarea></label>
+          <div class="record-actions"><button class="btn btn-primary" type="submit" [disabled]="saving()">{{ editingId() ? 'Update contact' : 'Save contact' }}</button>@if (editingId()) { <button class="btn btn-outline-secondary" type="button" (click)="cancelEdit()">Cancel edit</button> }</div>
+        </form>
+        <h2 class="section-title">Your contacts</h2>
+        <div class="record-list">
+          @for (item of items(); track item.id) {
+            <article class="card record"><div><strong>{{ item.fullName }}</strong><p>{{ item.mobileNumber || item.email }} · {{ item.relationship || 'Contact' }}</p>@if (item.notes) { <small>{{ item.notes }}</small> }</div><div class="record-actions"><button class="btn btn-sm btn-outline-primary" type="button" (click)="editContact(item)">Edit</button><button class="btn btn-sm btn-outline-danger" type="button" (click)="removeItem(item)">Delete</button></div></article>
+          } @empty { <p class="empty-state">No contacts saved yet.</p> }
+        </div>
+      }
+      @case ('settings') {
+        <form class="card p-3 entry-form" [formGroup]="preferencesForm" (ngSubmit)="submit()">
+          <h2>Preferences</h2>
+          <label>Language<select class="form-select" formControlName="preferredLanguage"><option value="hi">हिन्दी</option><option value="en">English</option></select></label>
+          <label class="check-row"><input type="checkbox" formControlName="personalizationEnabled"> Enable approved personalisation</label>
+          <fieldset><legend>Interests</legend><div class="role-grid">@for (role of availableRoles; track role.code) { <label class="check-row"><input type="checkbox" [checked]="selectedRoles().includes(role.code)" (change)="toggleRole($event, role.code)">{{ role.label }}</label> }</div></fieldset>
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">Save settings</button>
+        </form>
+      }
+      @case ('reports') {
+        @if (summary(); as totals) {
+          <div class="summary-grid"><article class="card"><small>Income this month</small><strong>₹{{ totals.finance.income | number:'1.2-2' }}</strong></article><article class="card"><small>Expenses this month</small><strong>₹{{ totals.finance.expenses | number:'1.2-2' }}</strong></article><article class="card"><small>Balance</small><strong>₹{{ totals.finance.balance | number:'1.2-2' }}</strong></article><article class="card"><small>Outstanding loans</small><strong>₹{{ totals.outstandingLoans | number:'1.2-2' }}</strong></article></div>
+        }
+        <h2 class="section-title">Recent transactions</h2>
+        <div class="record-list">
+          @for (item of items(); track item.id) {
+            <article class="card record"><div><strong>{{ item.categoryName }} · {{ item.type }}</strong><p>{{ item.description || '—' }} · {{ item.transactionDate | date:'mediumDate' }}</p></div><strong>₹{{ item.amount | number:'1.2-2' }}</strong></article>
+          } @empty { <p class="empty-state">No transactions recorded for this report.</p> }
+        </div>
+      }
+      @default {
+        <div class="card p-3"><p>This section has no database workflow configured yet.</p></div>
+      }
+    }
+  }
+</section>

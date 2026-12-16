@@ -1,1 +1,32 @@
-/* You can add global styles to this file, and also import other style files */
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import './app/features/dashboard/dashboard.css';
+@import './app/features/public-pages/public-home.css';
+
+:root {
+  --green: #166534;
+  --green-light: #22c55e;
+  --cream: #f7faf7;
+  --text: #17251b;
+  --orange: #f59e0b;
+  --navy: #101f38;
+  --dashboard-blue: #316bd5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4f6fb; color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; }
+.app-layout { min-height: 100vh; display: grid; grid-template-columns: 190px minmax(0, 1fr); }
+.app-main { min-width: 0; min-height: 100vh; display: flex; flex-direction: column; }
+.app-main:has(.dashboard-page) > app-footer { display: none; }
+.app-content { width: 100%; flex: 1; padding: 10px 16px 4px; min-width: 0; }
+.card { border: 0; border-radius: 16px; box-shadow: 0 8px 24px rgba(22,101,52,.08); }
+.btn-primary { background: var(--green); border-color: var(--green); }
+.btn-primary:hover { background: #14532d; border-color: #14532d; }
+.page-title { color: var(--green); font-weight: 800; margin-bottom: 18px; }
+.stat-card { background: #fff; border-left: 5px solid var(--green-light); }
+.quick-card { text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s; }
+.quick-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(22,101,52,.13); color: inherit; }
+.table-wrap { overflow-x: auto; }
+@media (max-width: 820px) {
+  .app-layout { display: block; }
+  .app-content { padding: 16px 14px 88px; }
+  .app-main { min-height: 100vh; }
+}

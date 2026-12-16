@@ -1,0 +1,6 @@
+.service-search { display: grid; grid-template-columns: 2fr 1fr auto; gap: 8px; }
+.service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.service-grid article>span { font-size: 32px; }
+.service-grid h2 { font-size: 20px; margin: 8px 0; }
+.service-grid p { color: #64748b; }
+@media (max-width: 768px) { .service-search, .service-grid { grid-template-columns: 1fr; } }

@@ -1,0 +1,25 @@
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" routerLink="/admin/dashboard">
+      <span class="admin-brand-mark">A</span>
+      <span><strong>APNA SATHI</strong><small>CONTROL PANEL</small></span>
+    </a>
+    <div class="admin-mode"><span class="admin-mode-dot"></span> Administrator access</div>
+    <nav aria-label="Administrator navigation">
+      @for (link of links; track link.path) {
+      <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <span aria-hidden="true">{{ link.icon }}</span>{{ link.label }}
+      </a>
+      }
+    </nav>
+    <div class="admin-sidebar-foot">Administrative actions are audited.</div>
+  </aside>
+  <div class="admin-main">
+    <header class="admin-header">
+      <div><strong>Administration</strong><small>Manage the service securely</small></div>
+      <button type="button" class="admin-logout" (click)="logout()">Sign out</button>
+    </header>
+    @if (logoutError()) { <p class="admin-error" role="alert">{{ logoutError() }}</p> }
+    <main class="admin-content"><router-outlet /></main>
+  </div>
+</div>

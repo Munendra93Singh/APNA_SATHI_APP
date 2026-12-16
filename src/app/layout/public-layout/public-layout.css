@@ -1,0 +1,31 @@
+:host { display: block; min-height: 100vh; background: #f7f9fc; color: #17243b; }
+.public-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.public-header { position: sticky; top: 0; z-index: 20; min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 10px clamp(18px, 3.5vw, 42px); border-bottom: 1px solid #e8ecf3; background: #fff; box-shadow: 0 3px 12px #17243b0b; }
+.public-brand { flex: 0 0 auto; display: inline-flex; align-items: center; color: #17243b; text-decoration: none; }
+.public-brand-logo { display: block; width: clamp(120px, 17.5vw, 180px); height: auto; }
+.public-nav, .public-actions { display: flex; align-items: center; gap: clamp(10px, 2vw, 22px); }
+.public-nav a, .public-login { color: #303b31; font-size: 12px; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.public-nav a:hover, .public-nav a.active, .public-login:hover { color: #16833c; }
+.public-language { min-height: 35px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid #e7ebef; border-radius: 18px; padding: 0 11px; background: #fff; color: #49564a; font-size: 11px; }
+.public-language:hover { border-color: #b7d8c0; }
+.public-register { border-radius: 18px; padding: 10px 16px; background: #168d3d; color: #fff; font-size: 11px; font-weight: 750; text-decoration: none; white-space: nowrap; }
+.public-register:hover { background: #127434; color: #fff; }
+.public-content { width: 100%; max-width: none; flex: 1; margin: 0; padding: 0; }
+.public-footer { flex: 0 0 auto; width: 100%; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #e8ecf3; padding: 12px clamp(18px, 3.5vw, 42px); background: #fff; color: #69768a; font-size: 12px; }
+.public-footer > span { font-weight: 600; }
+.public-footer nav { display: flex; flex-wrap: wrap; gap: 15px; }
+.public-footer a { color: #58657b; text-decoration: none; }
+.public-footer a:hover { color: #316bd5; }
+@media (max-width: 760px) {
+  .public-header { flex-wrap: wrap; gap: 10px; padding: 10px 14px; }
+  .public-nav { order: 3; width: 100%; justify-content: space-between; gap: 10px; }
+  .public-actions { margin-left: auto; gap: 8px; }
+  .public-nav a { font-size: 10px; }
+}
+@media (max-width: 420px) {
+  .public-login { font-size: 10px; }
+  .public-language { min-height: 31px; padding: 0 8px; font-size: 9px; }
+  .public-register { padding: 9px 10px; font-size: 10px; }
+  .public-footer { align-items: flex-start; flex-direction: column; gap: 9px; padding-block: 14px; }
+  .public-footer nav { gap: 10px 14px; }
+}

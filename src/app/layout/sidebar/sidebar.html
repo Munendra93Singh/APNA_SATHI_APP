@@ -1,0 +1,49 @@
+<aside class="side-panel">
+  <a class="brand-lockup" routerLink="/app/dashboard" aria-label="APNA SATHI home">
+    <span class="brand-mic" aria-hidden="true">
+      <svg viewBox="0 0 32 32" focusable="false"><path d="M16 20.5a5 5 0 0 0 5-5v-6a5 5 0 0 0-10 0v6a5 5 0 0 0 5 5Zm8-5a1.5 1.5 0 0 0-3 0 5 5 0 0 1-10 0 1.5 1.5 0 0 0-3 0 8 8 0 0 0 6.5 7.87V27h3v-3.63A8 8 0 0 0 24 15.5Z"/></svg>
+    </span>
+    <span class="brand-copy"><strong>APNA SATHI</strong><small>{{ 'Your trusted companion' | t }}</small></span>
+  </a>
+
+  @if (signedIn()) {
+    <a class="user-card" routerLink="/app/profile">
+      <span class="user-avatar">{{ initials }}</span>
+      <span class="user-copy">
+        <strong>{{ 'Namaste' | t }}{{ greetingName ? ', ' + greetingName : '' }}</strong>
+        <small>{{ profileUnavailable() ? ('Profile details unavailable' | t) : (location || ('Your personal space' | t)) }}</small>
+      </span>
+      <span class="user-chevron" aria-hidden="true">›</span>
+    </a>
+  } @else {
+    <a class="signin-card" routerLink="/login">
+      <span class="user-avatar" aria-hidden="true">S</span>
+      <span><strong>{{ 'Welcome, friend' | t }}</strong><small>{{ 'Sign in to see your personal dashboard' | t }}</small></span>
+      <span class="user-chevron" aria-hidden="true">›</span>
+    </a>
+  }
+
+  <nav class="sidebar-nav" [attr.aria-label]="'Main navigation' | t">
+    <p class="nav-caption">{{ 'Your space' | t }}</p>
+    @for (link of links; track link.route) {
+      <a [routerLink]="link.route" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <span class="nav-icon" aria-hidden="true">{{ link.icon }}</span>
+        <span>{{ link.label | t }}</span>
+        @if (link.route === '/app/dashboard') { <span class="nav-active-mark" aria-hidden="true"></span> }
+      </a>
+    }
+    @if (signedIn()) {
+      <a routerLink="/app/profile" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <span class="nav-icon" aria-hidden="true">◎</span>
+        <span>{{ 'My Profile' | t }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="sidebar-spacer"></div>
+  <div class="privacy-card">
+    <span class="privacy-icon" aria-hidden="true">♧</span>
+    <div><strong>{{ 'Your data stays yours' | t }}</strong><small>{{ 'Your private records are only visible to you.' | t }}</small></div>
+  </div>
+  <div class="sidebar-footer"><span>APNA SATHI</span><span>•</span><span>v1.0.0</span></div>
+</aside>

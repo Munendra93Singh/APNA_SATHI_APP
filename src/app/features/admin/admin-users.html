@@ -1,0 +1,43 @@
+<section class="admin-page">
+  <header class="page-heading">
+    <div><p>ADMINISTRATION</p><h1>User management</h1><span>Account and role controls. Financial records and credentials are not shown.</span></div>
+  </header>
+  <form class="filters" (submit)="$event.preventDefault(); loadUsers(searchInput.value, statusSelect.value)">
+    <input #searchInput [value]="search()" type="search" placeholder="Search name, mobile or email" aria-label="Search users">
+    <select #statusSelect [value]="status()" aria-label="Filter by account status" (change)="setStatus(statusSelect.value)">
+      <option value="all">All accounts</option><option value="active">Active</option><option value="suspended">Suspended</option>
+    </select>
+    <button type="submit">Search</button>
+  </form>
+  @if (error()) { <p class="admin-error" role="alert">{{ error() }}</p> }
+  @if (loading()) { <p class="admin-state">Loading users…</p> }
+  @if (result(); as page) {
+    <p class="result-count">{{ page.totalCount }} account(s)</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>User</th><th>Account</th><th>Roles</th><th>Joined</th><th>Actions</th></tr></thead>
+        <tbody>
+          @for (user of page.items; track user.id) {
+            <tr>
+              <td><strong>{{ user.fullName }}</strong><small>{{ user.mobileNumber }} · {{ user.email || 'No email' }}</small></td>
+              <td><span class="status" [class.suspended]="!user.isActive">{{ user.isActive ? 'Active' : 'Suspended' }}</span></td>
+              <td class="role-cell">
+                @for (role of user.roles; track role) {
+                  <span class="role-chip">{{ role }} <button type="button" [attr.aria-label]="'Revoke ' + role" (click)="revokeRole(user, role)">×</button></span>
+                }
+                <select #roleSelect aria-label="Assign a role"><option value="">Add role…</option>
+                  @for (role of roles(); track role) { @if (!user.roles.includes(role)) { <option [value]="role">{{ role }}</option> } }
+                </select>
+                <button class="small-action" type="button" (click)="assignRole(user, roleSelect.value)">Assign</button>
+              </td>
+              <td>{{ user.createdAt | date:'mediumDate' }}</td>
+              <td><button class="status-action" type="button" (click)="toggleStatus(user)">{{ user.isActive ? 'Suspend' : 'Activate' }}</button></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="empty-row">No matching accounts.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

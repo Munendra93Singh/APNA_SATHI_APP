@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "iTSm+qy0j+4=",
+  "success": true,
+  "projectFilePath": "E:\\Practice_Project\\APNA_SATHI_APP\\ApnaSathi.Application\\ApnaSathi.Application.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Mahi\\.nuget\\packages\\fluentvalidation\\11.11.0\\fluentvalidation.11.11.0.nupkg.sha512"
+  ],
+  "logs": []
+}

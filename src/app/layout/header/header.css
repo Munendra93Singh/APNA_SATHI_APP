@@ -1,0 +1,32 @@
+:host { position: sticky; top: 0; z-index: 100; display: block; }
+.topbar { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid #e8ecf3; padding: 0 22px; background: rgba(255,255,255,.94); backdrop-filter: blur(12px); }
+.topbar-title { min-width: 0; display: flex; align-items: center; gap: 11px; }
+.home-mark { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border-radius: 12px; background: #edf3ff; color: #356bd3; font-size: 21px; }
+.topbar-title > span:last-child { min-width: 0; display: grid; gap: 2px; }
+.topbar-title strong { overflow: hidden; color: #263552; font-size: 14px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.topbar-title small { overflow: hidden; color: #8591a4; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.header-actions { display: flex; align-items: center; gap: 9px; }
+.language-btn { height: 36px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid #e5e9f1; border-radius: 10px; padding: 0 10px; background: #fff; color: #49566c; font-size: 11px; font-weight: 700; }
+.language-btn:hover { border-color: #b7c8e8; background: #f8faff; }
+.notification-link, .profile-avatar, .logout-btn { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #e7ebf2; border-radius: 50%; background: #fff; color: #52617a; font-size: 17px; text-decoration: none; }
+.notification-link:hover, .profile-avatar:hover, .logout-btn:hover { background: #f1f5fc; color: #2f66c9; }
+.profile-avatar { border-color: #d7e5ff; background: linear-gradient(145deg, #f8c49b, #ae7252); color: #fff; font-size: 13px; font-weight: 800; }
+.profile-avatar:hover { color: #fff; }
+.logout-btn { cursor: pointer; font-size: 16px; }
+.login-btn { border-radius: 10px; padding: 9px 13px; background: #316bd5; color: #fff; font-size: 11px; font-weight: 750; text-decoration: none; }
+.login-btn:hover { background: #2459b9; color: #fff; }
+.logout-error { padding: 8px 20px; color: #991b1b; background: #fee2e2; text-align: right; font-size: 12px; }
+@media (max-width: 820px) {
+  .topbar { height: 60px; padding: 0 14px; }
+  .topbar-title strong { font-size: 12px; }
+  .topbar-title small { font-size: 9px; }
+  .home-mark { width: 32px; height: 32px; flex-basis: 32px; }
+  .header-actions { gap: 6px; }
+  .language-btn { height: 33px; gap: 5px; padding: 0 8px; font-size: 10px; }
+  .notification-link, .profile-avatar, .logout-btn { width: 32px; height: 32px; }
+}
+@media (max-width: 420px) {
+  .topbar-title small { display: none; }
+  .topbar { padding: 0 10px; }
+  .notification-link { display: none; }
+}

@@ -1,0 +1,29 @@
+<h1 class="page-title">{{ 'My Profile / मेरी प्रोफ़ाइल' | t }}</h1>
+@if (loading) {
+  <div class="card p-4" role="status">{{ 'Loading your profile...' | t }}</div>
+} @else {
+  @if (profile(); as user) {
+    <div class="card p-4 profile">
+      <div class="avatar">{{ user.fullName.slice(0, 1) }}</div>
+      <div>
+        <h2>{{ user.fullName }}</h2>
+        <p>{{ user.mobileNumber }} • {{ user.village }}, {{ user.district }}, {{ user.state }}</p>
+        <span class="badge bg-success">{{ user.userType }}</span>
+      </div>
+    </div>
+  }
+
+  <form class="card p-4 mt-3 profile-form" [formGroup]="form" (ngSubmit)="submit()">
+    <label>{{ 'Full name' | t }}<input class="form-control" formControlName="fullName" autocomplete="name"></label>
+    <label>{{ 'Mobile number' | t }}<input class="form-control" formControlName="mobileNumber" inputmode="tel"></label>
+    <label>{{ 'Email' | t }}<input class="form-control" type="email" formControlName="email" autocomplete="email"></label>
+    <label>{{ 'Village' | t }}<input class="form-control" formControlName="village"></label>
+    <label>{{ 'District' | t }}<input class="form-control" formControlName="district"></label>
+    <label>{{ 'State' | t }}<input class="form-control" formControlName="state"></label>
+    @if (error) { <div class="error" role="alert">{{ error | t }}</div> }
+    @if (success) { <div class="success" role="status">{{ success | t }}</div> }
+    <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving">
+      {{ saving ? ('Saving...' | t) : ('Update profile' | t) }}
+    </button>
+  </form>
+}

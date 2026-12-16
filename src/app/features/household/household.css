@@ -1,0 +1,21 @@
+.ledger-heading { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+.page-title { margin-bottom: .25rem; }
+.muted, .description { color: #53645a; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stat-card small { color: #53645a; }
+.stat-card strong { display: block; color: var(--green); font-size: clamp(1.25rem, 3vw, 1.65rem); margin-top: .35rem; }
+.transaction-form { display: grid; gap: .55rem; }
+.transaction-form label { margin-top: .25rem; font-weight: 600; }
+.transaction-form button { min-height: 44px; }
+.section-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.section-heading h2 { margin: 0 0 1rem; }
+.section-heading span { color: #53645a; }
+.empty-state { padding: 2rem 1rem; text-align: center; color: #53645a; }
+.description { display: block; margin-top: .2rem; font-size: .85rem; }
+.income-amount { color: #17653b; font-weight: 700; white-space: nowrap; }
+.expense-amount { color: #8d3434; font-weight: 700; white-space: nowrap; }
+.validation-message { color: #9c2525; }
+@media (max-width: 768px) {
+  .stats { grid-template-columns: 1fr; }
+  .table { min-width: 600px; }
+}

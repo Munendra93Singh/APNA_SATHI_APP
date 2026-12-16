@@ -1,0 +1,97 @@
+<h1 class="page-title">{{ 'Farmer Support' | t }}</h1>
+@if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
+@if (success()) { <div class="alert alert-success" role="status">{{ success() }}</div> }
+
+<div class="row g-3 mb-3">
+  <section class="col-lg-8 card p-3">
+    <h2>{{ 'Mandi prices' | t }}</h2>
+    <p class="demo-note">{{ mandiNotice() }}</p>
+    <form class="filters" [formGroup]="filters" (ngSubmit)="searchMandi()">
+      <input class="form-control" formControlName="district" [placeholder]="'District' | t">
+      <input class="form-control" formControlName="mandi" [placeholder]="'Mandi' | t">
+      <input class="form-control" formControlName="crop" [placeholder]="'Crop' | t">
+      <button class="btn btn-primary" type="submit">{{ 'Search' | t }}</button>
+    </form>
+    @if (mandiLoading()) {
+      <p role="status">Loading market records...</p>
+    } @else if (mandiPrices().length === 0) {
+      <p class="empty-state">No market price records are available for this search.</p>
+    } @else {
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>{{ 'Crop' | t }}</th><th>{{ 'Mandi' | t }}</th><th>{{ 'Minimum' | t }}</th><th>{{ 'Maximum' | t }}</th><th>{{ 'Modal' | t }}</th><th>{{ 'Date' | t }}</th></tr></thead>
+        <tbody>
+          @for (price of mandiPrices(); track price.id) {
+            <tr><td>{{ price.crop }}</td><td>{{ price.mandi }}, {{ price.district }}</td><td>₹{{ price.minimumPrice | number:'1.0-2' }}</td><td>₹{{ price.maximumPrice | number:'1.0-2' }}</td><td>₹{{ price.modalPrice | number:'1.0-2' }}</td><td>{{ price.priceDate | date:'mediumDate' }}</td></tr>
+          }
+        </tbody>
+      </table></div>
+    }
+  </section>
+  <section class="col-lg-4 card p-3">
+    <h2>{{ "Today's weather" | t }}</h2>
+    <p class="empty-state">A verified weather provider is not configured. Live weather is not available.</p>
+  </section>
+</div>
+
+@if (loading()) {
+  <div class="card p-3" role="status">Loading your farming records...</div>
+} @else {
+  <section class="stats mb-3">
+    <article class="card p-3"><small>{{ 'Farming expenses' | t }}</small><strong>₹{{ summary().totalExpenses | number:'1.0-2' }}</strong></article>
+    <article class="card p-3"><small>{{ 'Crop sales' | t }}</small><strong>₹{{ summary().totalSales | number:'1.0-2' }}</strong></article>
+    <article class="card p-3"><small>{{ 'Profit/Loss' | t }}</small><strong>₹{{ summary().profitLoss | number:'1.0-2' }}</strong></article>
+  </section>
+}
+
+<div class="row g-3">
+  <section class="col-lg-6">
+    <form class="card p-3" [formGroup]="expenseForm" (ngSubmit)="saveExpense()">
+      <h2>{{ 'Add farming expense' | t }}</h2>
+      <div class="amount-grid">
+        <label>{{ 'Category' | t }}<input class="form-control" formControlName="category" maxlength="50" required></label>
+        <label>{{ 'Amount' | t }} (₹)<input class="form-control" type="number" min="0.01" step="0.01" formControlName="amount" required></label>
+        <label>{{ 'Date' | t }}<input class="form-control" type="date" formControlName="expenseDate" required></label>
+        <label>{{ 'Description' | t }}<input class="form-control" formControlName="description" maxlength="500"></label>
+      </div>
+      <button class="btn btn-primary mt-2" type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save expense' }}</button>
+    </form>
+    <div class="record-list mt-2">
+      @for (expense of summary().expenses; track expense.id) {
+        <article class="card record"><strong>{{ expense.category }} · ₹{{ expense.amount | number:'1.0-2' }}</strong><small>{{ expense.expenseDate | date:'mediumDate' }}{{ expense.description ? ' · ' + expense.description : '' }}</small></article>
+      } @empty { <p class="empty-state">No farming expenses saved yet.</p> }
+    </div>
+  </section>
+
+  <section class="col-lg-6">
+    <form class="card p-3" [formGroup]="saleForm" (ngSubmit)="saveSale()">
+      <h2>{{ 'Record crop sale' | t }}</h2>
+      <div class="amount-grid">
+        <label>{{ 'Crop name' | t }}<input class="form-control" formControlName="cropName" maxlength="100" required></label>
+        <label>{{ 'Quantity' | t }}<input class="form-control" type="number" min="0.01" step="0.01" formControlName="quantity" required></label>
+        <label>{{ 'Sale amount' | t }} (₹)<input class="form-control" type="number" min="0.01" step="0.01" formControlName="amount" required></label>
+        <label>{{ 'Date' | t }}<input class="form-control" type="date" formControlName="saleDate" required></label>
+      </div>
+      <button class="btn btn-primary mt-2" type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save sale' }}</button>
+    </form>
+    <div class="record-list mt-2">
+      @for (sale of summary().sales; track sale.id) {
+        <article class="card record"><strong>{{ sale.cropName }} · ₹{{ sale.amount | number:'1.0-2' }}</strong><small>{{ sale.quantity }} · {{ sale.saleDate | date:'mediumDate' }}</small></article>
+      } @empty { <p class="empty-state">No crop sales saved yet.</p> }
+    </div>
+  </section>
+</div>
+
+<section class="card p-3 mt-3">
+  <h2>{{ 'Crop problem assistance' | t }}</h2>
+  <p class="note">This saves a private issue report. Automated crop diagnosis is unavailable until a verified provider is connected.</p>
+  <form class="issue-form" [formGroup]="issueForm" (ngSubmit)="saveCropIssue()">
+    <label>{{ 'Crop name' | t }}<input class="form-control" formControlName="cropName" maxlength="100" required></label>
+    <label>{{ 'Describe the problem' | t }}<textarea class="form-control" rows="3" formControlName="symptoms" maxlength="2000" required></textarea></label>
+    <button class="btn btn-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save issue report' }}</button>
+  </form>
+  <div class="record-list mt-3">
+    @for (issue of cropIssues(); track issue.id) {
+      <article class="card record"><div><strong>{{ issue.cropName }} · {{ issue.status }}</strong><p>{{ issue.symptoms }}</p></div><small>{{ issue.createdAt | date:'mediumDate' }}</small></article>
+    } @empty { <p class="empty-state">No crop issue reports saved.</p> }
+  </div>
+</section>

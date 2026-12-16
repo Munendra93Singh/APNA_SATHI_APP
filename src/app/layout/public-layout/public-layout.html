@@ -1,0 +1,31 @@
+<div class="public-shell">
+  <header class="public-header">
+    <a class="public-brand" routerLink="/" aria-label="APNA SATHI home">
+      <img class="public-brand-logo" src="/images/apna-sathi-brand.png" alt="">
+    </a>
+    <nav class="public-nav" aria-label="Public navigation">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ language.currentLanguage() === 'hi' ? 'होम' : 'Home' }}</a>
+      <a routerLink="/about" routerLinkActive="active">{{ language.currentLanguage() === 'hi' ? 'हमारे बारे में' : 'About' }}</a>
+      <a routerLink="/features" routerLinkActive="active">{{ language.currentLanguage() === 'hi' ? 'विशेषताएं' : 'Features' }}</a>
+      <a routerLink="/how-it-works" routerLinkActive="active">{{ language.currentLanguage() === 'hi' ? 'कैसे काम करता है' : 'How it works' }}</a>
+      <a routerLink="/voice-demo" routerLinkActive="active">{{ language.currentLanguage() === 'hi' ? 'वॉयस डेमो' : 'Voice demo' }}</a>
+    </nav>
+    <div class="public-actions">
+      <button class="public-language" type="button" (click)="language.toggle()" [attr.aria-label]="language.currentLanguage() === 'hi' ? 'Switch to English' : 'हिन्दी में देखें'">
+        <span aria-hidden="true">◎</span>{{ language.currentLanguage() === 'hi' ? 'हिन्दी' : 'English' }}<span aria-hidden="true">⌄</span>
+      </button>
+      <a class="public-login" routerLink="/login">{{ language.currentLanguage() === 'hi' ? 'लॉग इन करें' : 'Log in' }}</a>
+      <a class="public-register" routerLink="/register">{{ language.currentLanguage() === 'hi' ? 'रजिस्टर करें' : 'Register' }}</a>
+    </div>
+  </header>
+  <main class="public-content"><router-outlet /></main>
+  <footer class="public-footer">
+    <span>{{ language.currentLanguage() === 'hi' ? 'APNA SATHI • बरेली, उत्तर प्रदेश' : 'APNA SATHI • Bareilly, Uttar Pradesh' }}</span>
+    <nav [attr.aria-label]="language.currentLanguage() === 'hi' ? 'जानकारी के लिंक' : 'Information links'">
+      <a routerLink="/privacy">{{ language.currentLanguage() === 'hi' ? 'गोपनीयता' : 'Privacy' }}</a>
+      <a routerLink="/terms">{{ language.currentLanguage() === 'hi' ? 'नियम और शर्तें' : 'Terms' }}</a>
+      <a routerLink="/support">{{ language.currentLanguage() === 'hi' ? 'सहायता' : 'Support' }}</a>
+      <a routerLink="/voice-demo">{{ language.currentLanguage() === 'hi' ? 'वॉयस डेमो' : 'Voice demo' }}</a>
+    </nav>
+  </footer>
+</div>

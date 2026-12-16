@@ -1,0 +1,37 @@
+<h1 class="page-title">{{ 'Jobs / रोजगार सहायता' | t }}</h1>
+<form class="card p-3 mb-3 job-search" [formGroup]="searchForm" (ngSubmit)="search()">
+  <input class="form-control" formControlName="search" [placeholder]="'Search work or skills' | t">
+  <input class="form-control" formControlName="location" [placeholder]="'Location / PIN' | t">
+  <button class="btn btn-primary" type="submit">{{ 'Search' | t }}</button>
+</form>
+@if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
+@if (success()) { <div class="alert alert-success" role="status">{{ success() }}</div> }
+@if (loading()) {
+  <div class="card p-3" role="status">Loading verified jobs...</div>
+} @else {
+  <p>{{ total() }} verified jobs</p>
+  <div class="job-grid">
+    @for (job of jobs(); track job.id) {
+      <article class="card p-3">
+        <div class="job-head"><span class="tag">{{ job.jobType }}</span></div>
+        <h2>{{ job.title }}</h2>
+        <p>{{ job.companyName }} · {{ job.location }}</p>
+        <strong>{{ job.salary === null ? 'Pay details not listed' : ('₹' + job.salary) }}</strong>
+        @if (job.description) { <small>{{ job.description }}</small> }
+        <div class="safe">Verify the employer and job details before sharing personal information.</div>
+        <button class="btn btn-outline-success w-100 mt-2" type="button"
+          [disabled]="hasApplied(job.id) || applyingId() === job.id" (click)="apply(job)">
+          {{ hasApplied(job.id) ? 'Applied' : applyingId() === job.id ? 'Applying...' : 'Apply' }}
+        </button>
+      </article>
+    } @empty {
+      <p class="card p-3">No verified jobs matched your search.</p>
+    }
+  </div>
+  <h2 class="section-title">My applications</h2>
+  <div class="job-grid">
+    @for (application of applications(); track application.id) {
+      <article class="card p-3"><strong>{{ application.jobTitle }}</strong><p>{{ application.status }} · {{ application.createdAt | date:'mediumDate' }}</p></article>
+    } @empty { <p class="empty-state">You have not applied for any jobs yet.</p> }
+  </div>
+}

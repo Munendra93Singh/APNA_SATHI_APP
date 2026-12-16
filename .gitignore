@@ -2,6 +2,7 @@
 
 # Compiled output
 /dist
+/ApnaSathi.API/App_Data/
 /tmp
 /out-tsc
 /bazel-out

@@ -1,0 +1,44 @@
+<section class="admin-page">
+  <div class="page-heading">
+    <div><p>OVERVIEW</p><h1>Admin dashboard</h1><span>Operational metrics from the current database.</span></div>
+  </div>
+  @if (loading()) { <p class="admin-state">Loading administrative metrics…</p> }
+  @if (error()) { <p class="admin-error" role="alert">{{ error() }}</p> }
+  @if (summary(); as data) {
+    <div class="metric-grid">
+      <article><span>Total users</span><strong>{{ data.totalRegisteredUsers }}</strong></article>
+      <article><span>Active users</span><strong>{{ data.activeUsers }}</strong></article>
+      <article><span>Suspended users</span><strong>{{ data.suspendedUsers }}</strong></article>
+      <article><span>New registrations · 7 days</span><strong>{{ data.newRegistrationsLast7Days }}</strong></article>
+      <article><span>Voice interactions</span><strong>{{ data.totalVoiceInteractions }}</strong></article>
+      <article><span>Unverified job listings</span><strong>{{ data.pendingUnverifiedJobs }}</strong></article>
+    </div>
+    <div class="admin-detail-grid">
+      <article class="admin-card">
+        <h2>System health</h2>
+        <p><span class="health-dot" [class.health-down]="!data.databaseHealthy"></span>Database {{ data.databaseHealthy ? 'available' : 'unavailable' }}</p>
+        <p class="muted">AI provider health and background worker health are not monitored yet.</p>
+      </article>
+      <article class="admin-card">
+        <h2>AI usage costs</h2>
+        @if (data.aiCostTrackingEnabled && data.estimatedAiApiCost !== null) {
+          <strong>{{ data.estimatedAiApiCost | currency:'USD' }}</strong>
+        } @else {
+          <p class="muted">Cost tracking is not configured. No estimate is available.</p>
+        }
+      </article>
+      <article class="admin-card activity-card">
+        <h2>Recent administrative activity</h2>
+        @if (data.recentAdministrativeActivities.length) {
+          @for (activity of data.recentAdministrativeActivities; track activity.entityId + activity.action + activity.createdAt) {
+            <div class="activity-row">
+              <strong>{{ activity.action }}</strong>
+              <span>{{ activity.entityName }} · {{ activity.entityId || '—' }}</span>
+              <small>{{ activity.createdAt | date:'medium' }}</small>
+            </div>
+          }
+        } @else { <p class="muted">No administrator actions have been recorded.</p> }
+      </article>
+    </div>
+  }
+</section>

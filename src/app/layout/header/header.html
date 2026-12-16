@@ -1,0 +1,20 @@
+<header class="topbar">
+  <div class="topbar-title">
+    <span class="home-mark" aria-hidden="true">⌂</span>
+    <span><strong>{{ 'Your day at a glance' | t }}</strong><small>{{ 'Your personal day, in one simple place.' | t }}</small></span>
+  </div>
+  <div class="header-actions">
+    <button class="language-btn" type="button" [title]="'Change language' | t" (click)="changeLanguage()">
+      <span aria-hidden="true">◎</span>{{ language.currentLanguage() === 'hi' ? 'English' : 'हिन्दी' }}<span aria-hidden="true">⌄</span>
+    </button>
+    <a class="notification-link" routerLink="/app/dashboard" fragment="upcoming-reminders" [title]="'Upcoming reminders' | t" [attr.aria-label]="'Upcoming reminders' | t">🔔</a>
+    @if (auth.isAuthenticated()) {
+      <a class="profile-avatar" routerLink="/app/profile" [title]="'My Profile' | t" [attr.aria-label]="'My Profile' | t">S</a>
+      <button class="logout-btn" type="button" [title]="'Logout' | t" [attr.aria-label]="'Logout' | t" (click)="logout()">↪</button>
+    } @else {
+      <a class="login-btn" routerLink="/login">{{ 'Login' | t }}</a>
+    }
+  </div>
+</header>
+@if (logoutError) { <div class="logout-error" role="alert">{{ logoutError }}</div> }
+@if (languageError) { <div class="logout-error" role="alert">{{ languageError | t }}</div> }

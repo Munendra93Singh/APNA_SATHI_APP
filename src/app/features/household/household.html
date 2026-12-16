@@ -1,0 +1,135 @@
+<header class="ledger-heading">
+  <div>
+    <h1 class="page-title">{{ 'Household / घर का हिसाब' | t }}</h1>
+    <p class="muted">{{ 'Your private monthly ledger' | t }}</p>
+  </div>
+</header>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger" role="alert">{{ errorMessage() | t }}</div>
+}
+@if (categoriesErrorMessage()) {
+  <div class="alert alert-danger" role="alert">{{ categoriesErrorMessage() | t }}</div>
+}
+@if (successMessage()) {
+  <div class="alert alert-success" role="status">{{ successMessage() | t }}</div>
+}
+
+@if (isLoading()) {
+  <p role="status">{{ 'Loading your ledger...' | t }}</p>
+} @else {
+  <section class="stats" aria-label="Monthly totals">
+    <article class="card stat-card p-3">
+      <small>{{ 'Income this month' | t }}</small>
+      <strong>{{ income() | currency:'INR':'symbol':'1.0-2' }}</strong>
+    </article>
+    <article class="card stat-card p-3">
+      <small>{{ 'Expenses this month' | t }}</small>
+      <strong>{{ expenses() | currency:'INR':'symbol':'1.0-2' }}</strong>
+    </article>
+    <article class="card stat-card p-3">
+      <small>{{ 'Net balance this month' | t }}</small>
+      <strong>{{ balance() | currency:'INR':'symbol':'1.0-2' }}</strong>
+    </article>
+  </section>
+
+  <div class="row g-3 mt-1">
+    <section class="col-lg-5">
+      <form class="card p-3 transaction-form" [formGroup]="form" (ngSubmit)="submit()">
+        <h2>{{ 'New transaction' | t }}</h2>
+        <label for="transactionType">{{ 'Type' | t }}</label>
+        <select id="transactionType" class="form-select" formControlName="type"
+          (change)="setType($event)">
+          <option value="Expense">{{ 'Expense / खर्च' | t }}</option>
+          <option value="Income">{{ 'Income / आय' | t }}</option>
+        </select>
+
+        <label for="transactionAmount">{{ 'Amount' | t }} (₹)</label>
+        <input id="transactionAmount" class="form-control" type="number" min="0.01" step="0.01"
+          formControlName="amount" required>
+        @if (form.controls.amount.touched && form.controls.amount.invalid) {
+          <small class="validation-message">{{ 'Enter an amount greater than zero.' | t }}</small>
+        }
+
+        <label for="transactionCategory">{{ 'Category' | t }}</label>
+        <select id="transactionCategory" class="form-select" formControlName="categoryId" required [disabled]="categoriesLoading()">
+          <option value="">{{ 'Choose a category' | t }}</option>
+          @for (category of categoriesForType(); track category.id) {
+            <option [value]="category.id">{{ category.name | t }}</option>
+          }
+        </select>
+        @if (categoriesLoading()) {
+          <small class="muted">{{ 'Loading categories...' | t }}</small>
+        } @else if (categoriesForType().length === 0) {
+          <small class="validation-message">{{ 'No categories are available for this type.' | t }}</small>
+        }
+
+        <label for="transactionDate">{{ 'Date' | t }}</label>
+        <input id="transactionDate" class="form-control" type="date" formControlName="transactionDate" required>
+
+        <label for="transactionDescription">{{ 'Description (optional)' | t }}</label>
+        <input id="transactionDescription" class="form-control" type="text" maxlength="500" formControlName="description">
+
+        <button class="btn btn-primary mt-2" type="submit"
+          [disabled]="isSaving() || categoriesLoading() || categoriesForType().length === 0">
+          {{ isSaving() ? ('Saving...' | t) : ('Add' | t) }}
+        </button>
+      </form>
+    </section>
+
+    <section class="col-lg-7">
+      <div class="card p-3">
+        <div class="section-heading">
+          <h2>{{ 'Transactions this month' | t }}</h2>
+          <span>{{ total() }}</span>
+        </div>
+        @if (transactions().length === 0) {
+          <p class="empty-state">{{ 'No transactions recorded this month yet.' | t }}</p>
+        } @else {
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'Date' | t }}</th>
+                  <th scope="col">{{ 'Category' | t }}</th>
+                  <th scope="col">{{ 'Type' | t }}</th>
+                  <th scope="col" class="text-end">{{ 'Amount' | t }}</th>
+                  <th scope="col"><span class="visually-hidden">{{ 'Actions' | t }}</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (transaction of transactions(); track transaction.id) {
+                  <tr>
+                    <td>{{ transaction.transactionDate | date:'mediumDate' }}</td>
+                    <td>
+                      <strong>{{ transaction.categoryName | t }}</strong>
+                      @if (transaction.description) { <small class="description">{{ transaction.description }}</small> }
+                    </td>
+                    <td>{{ (transaction.type === 'Income' ? 'Income / आय' : 'Expense / खर्च') | t }}</td>
+                    <td class="text-end" [class.income-amount]="transaction.type === 'Income'"
+                      [class.expense-amount]="transaction.type === 'Expense'">
+                      {{ transaction.type === 'Income' ? '+' : '−' }}{{ transaction.amount | currency:'INR':'symbol':'1.0-2' }}
+                    </td>
+                    <td class="text-end">
+                      <button class="btn btn-sm btn-outline-danger" type="button"
+                        [disabled]="deletingId() === transaction.id"
+                        [attr.aria-label]="('Delete transaction' | t) + ': ' + transaction.categoryName"
+                        (click)="deleteTransaction(transaction)">
+                        {{ deletingId() === transaction.id ? ('Deleting...' | t) : ('Delete' | t) }}
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (hasMore()) {
+            <button type="button" class="btn btn-outline-success align-self-center" [disabled]="isLoadingMore()" (click)="loadMore()">
+              {{ isLoadingMore() ? ('Loading...' | t) : ('Load more' | t) }}
+            </button>
+          }
+        }
+      </div>
+    </section>
+  </div>
+}
