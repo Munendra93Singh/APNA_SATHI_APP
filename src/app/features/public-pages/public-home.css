@@ -7,7 +7,7 @@ app-public-home {
   position: relative;
   aspect-ratio: 1024 / 416;
   overflow: hidden;
-  background: #e8c49d url('/images/apna-sathi-village-hero.jpg') center top / cover no-repeat;
+  background: #e8c49d url('/assets/images/apna-sathi-village-hero.jpg') center top / cover no-repeat;
 }
 
 .hero-copy {
