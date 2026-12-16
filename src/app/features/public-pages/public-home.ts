@@ -7,6 +7,7 @@ import { LanguageService } from '../../core/services/language.service';
   imports: [RouterLink],
   template: `
     <section class="landing-hero" aria-labelledby="landing-title">
+      <img class="landing-hero-image" src="assets/images/apna-sathi-village-hero.jpg" alt="">
       <div class="hero-copy">
         <p>{{ language.currentLanguage() === 'hi' ? 'आप बोलो,' : 'You speak,' }}</p>
         <h1 id="landing-title">APNA SATHI</h1>
